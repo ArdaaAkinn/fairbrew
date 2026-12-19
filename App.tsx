@@ -18,6 +18,8 @@ import { PlaceTypePicker } from "./src/PlaceTypePicker";
 import type { PlaceTypeId } from "./src/placeTypes";
 import { getMidpoint } from "./src/geo";
 import { findPlaces, type Place } from "./src/places";
+import { FriendCard } from "./src/FriendCard";
+import type { TravelMode } from "./src/travelModes";
 // Where the map starts before we know the user's location (or if they say no).
 // Change this to your own city if you like.
 const DEFAULT_REGION: Region = {
@@ -33,6 +35,7 @@ const DEFAULT_REGION: Region = {
 type Friend = {
   id: number;
   coordinate: LatLng; // { latitude, longitude }
+  mode: TravelMode;
 };
 
 export default function App() {
@@ -46,6 +49,7 @@ export default function App() {
   const [placeType, setPlaceType] = useState<PlaceTypeId>("cafe");
   const [places, setPlaces] = useState<Place[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   // The id for the next friend. It's a ref, not state, because changing it
   // doesn't need a redraw.
@@ -83,13 +87,21 @@ export default function App() {
     // Data from the native map arrives on event.nativeEvent.
     const { coordinate } = event.nativeEvent;
     const id = nextId.current++;
-    setFriends((current) => [...current, { id, coordinate }]);
+    setFriends((current) => [...current, { id, coordinate, mode: "walk" }]);
     setPlaces([]);
   }
 
   function removeFriend(id: number) {
     setFriends((current) => current.filter((friend) => friend.id !== id));
     setPlaces([]);
+  }
+
+  function changeMode(id: number, mode: TravelMode) {
+    setFriends((current) =>
+      current.map((friend) =>
+        friend.id === id ? { ...friend, mode } : friend,
+      ),
+    );
   }
 
   function changePlaceType(id: PlaceTypeId) {
@@ -116,13 +128,14 @@ export default function App() {
     }
   }
 
+  const selectedFriend = friends.find((f) => f.id === selectedId);
   const midpoint =
     friends.length >= 2 ? getMidpoint(friends.map((f) => f.coordinate)) : null;
 
   const bannerText =
     friends.length === 0
       ? status
-      : `${friends.length} friend${friends.length !== 1 ? "s" : ""} pinned. Tap a pin to remove it.`;
+      : `${friends.length} friend${friends.length !== 1 ? "s" : ""} pinned. Tap a pin to edit it.`;
   return (
     <View style={styles.container}>
       <MapView
@@ -136,7 +149,9 @@ export default function App() {
           <Marker
             key={friend.id}
             coordinate={friend.coordinate}
-            onPress={() => removeFriend(friend.id)}
+            onPress={() => {
+              setSelectedId(friend.id);
+            }}
             stopPropagation // iOS: don't also trigger the map's onPress
           />
         ))}
@@ -166,20 +181,31 @@ export default function App() {
         <Text style={styles.bannerText}>{bannerText}</Text>
       </View>
 
-      {midpoint && (
-        <Pressable
-          style={styles.searchButton}
-          onPress={search}
-          disabled={isSearching}
-        >
-          <Text style={styles.searchText}>
-            {isSearching ? "Searching…" : "Find places"}
-          </Text>
-        </Pressable>
+      {selectedFriend ? (
+        <FriendCard
+          name={`Friend ${selectedFriend.id}`}
+          mode={selectedFriend.mode}
+          onChangeMode={(mode) => changeMode(selectedFriend.id, mode)}
+          onRemove={() => removeFriend(selectedFriend.id)}
+          onClose={() => setSelectedId(null)}
+        />
+      ) : (
+        <>
+          {midpoint && (
+            <Pressable
+              style={styles.searchButton}
+              onPress={search}
+              disabled={isSearching}
+            >
+              <Text style={styles.searchText}>
+                {isSearching ? "Searching…" : "Find places"}
+              </Text>
+            </Pressable>
+          )}
+
+          <PlaceTypePicker selected={placeType} onSelect={changePlaceType} />
+        </>
       )}
-
-      <PlaceTypePicker selected={placeType} onSelect={changePlaceType} />
-
       <StatusBar style="dark" />
     </View>
   );
