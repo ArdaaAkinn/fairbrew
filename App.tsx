@@ -17,9 +17,12 @@ import * as Location from "expo-location";
 import { PlaceTypePicker } from "./src/PlaceTypePicker";
 import type { PlaceTypeId } from "./src/placeTypes";
 import { getMidpoint } from "./src/geo";
-import { findPlaces, type Place } from "./src/places";
+import { findPlaces } from "./src/places";
 import { FriendCard } from "./src/FriendCard";
-import type { TravelMode } from "./src/travelModes";
+import { TRAVEL_MODES, type TravelMode } from "./src/travelModes";
+import { getTravelTimes } from "./src/travelTimes";
+import { rankByFairness, type TimedPlace } from "./src/fairness";
+
 // Where the map starts before we know the user's location (or if they say no).
 // Change this to your own city if you like.
 const DEFAULT_REGION: Region = {
@@ -47,7 +50,7 @@ export default function App() {
 
   const [friends, setFriends] = useState<Friend[]>([]);
   const [placeType, setPlaceType] = useState<PlaceTypeId>("cafe");
-  const [places, setPlaces] = useState<Place[]>([]);
+  const [places, setPlaces] = useState<TimedPlace[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
@@ -102,6 +105,7 @@ export default function App() {
         friend.id === id ? { ...friend, mode } : friend,
       ),
     );
+    setPlaces([]);
   }
 
   function changePlaceType(id: PlaceTypeId) {
@@ -114,14 +118,29 @@ export default function App() {
     setIsSearching(true);
     try {
       const found = await findPlaces(placeType, midpoint);
-      setPlaces(found);
-      if (found.length === 0) {
+      const times = await getTravelTimes(
+        friends,
+        found.map((p) => p.coordinate),
+      );
+
+      // Keep only the places that everyone can reach.
+      const timed: TimedPlace[] = [];
+      found.forEach((place, i) => {
+        const placeTimes = times[i].filter((t) => t !== null);
+        if (placeTimes.length === friends.length) {
+          timed.push({ ...place, times: placeTimes });
+        }
+      });
+
+      setPlaces(rankByFairness(timed));
+      if (timed.length === 0) {
         Alert.alert(
           "Nothing found",
           "Try another kind of place, or move the pins.",
         );
       }
-    } catch {
+    } catch (error) {
+      console.warn(error);
       Alert.alert("Search failed", "The map servers are busy. Try again soon.");
     } finally {
       setIsSearching(false); // runs whether it worked or not
@@ -129,8 +148,16 @@ export default function App() {
   }
 
   const selectedFriend = friends.find((f) => f.id === selectedId);
+  const weights = friends.map(
+    (f) => 1 / TRAVEL_MODES.find((m) => m.id === f.mode)!.speedKmh,
+  );
   const midpoint =
-    friends.length >= 2 ? getMidpoint(friends.map((f) => f.coordinate)) : null;
+    friends.length >= 2
+      ? getMidpoint(
+          friends.map((f) => f.coordinate),
+          weights,
+        )
+      : null;
 
   const bannerText =
     friends.length === 0
@@ -165,12 +192,15 @@ export default function App() {
           />
         )}
 
-        {places.map((place) => (
+        {places.map((place, index) => (
           <Marker
             key={place.id}
             coordinate={place.coordinate}
-            pinColor="green"
             title={place.name}
+            pinColor={index === 0 ? "orange" : "green"}
+            description={place.times
+              .map((t) => `${Math.round(t / 60)} min`)
+              .join(", ")}
             stopPropagation
           />
         ))}

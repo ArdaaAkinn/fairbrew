@@ -15,14 +15,21 @@ Built with [Expo](https://expo.dev) (React Native + TypeScript) and free
 
 1. Install [Node.js](https://nodejs.org) (the LTS version).
 2. Install the **Expo Go** app on your phone (App Store or Google Play).
-3. In this folder, run:
+3. Get a free API key from [openrouteservice](https://openrouteservice.org) and
+   put it in a file called `.env.local` in this folder:
+
+   ```
+   EXPO_PUBLIC_ORS_KEY=your_key_here
+   ```
+
+4. In this folder, run:
 
    ```bash
    npm install
    npx expo start
    ```
 
-4. A QR code appears in the terminal. Scan it with the Camera app (iPhone) or
+5. A QR code appears in the terminal. Scan it with the Camera app (iPhone) or
    from inside Expo Go (Android). Your phone and computer must be on the same
    Wi-Fi. If they can't see each other, try `npx expo start --tunnel`.
 
@@ -38,6 +45,10 @@ Save a file and the app reloads on your phone within a second or two.
 | `src/placeTypes.ts` | The kinds of place and their OpenStreetMap tags. |
 | `src/places.ts` | Searches OpenStreetMap through Photon. |
 | `src/geo.ts` | Midpoint and distance calculations. |
+| `src/FriendCard.tsx` | The card for changing how a friend travels, or removing them. |
+| `src/travelModes.ts` | The ways a friend can travel. |
+| `src/travelTimes.ts` | Gets travel times from openrouteservice. |
+| `src/fairness.ts` | Ranks places: smallest gap in travel times first, then shortest total. |
 | `app.json` | App settings: name, icons, and the text shown when asking for location permission. |
 | `package.json` | The libraries the app uses (`react-native-maps`, `expo-location`, …). |
 
@@ -46,6 +57,7 @@ Save a file and the app reloads on your phone within a second or two.
 - [x] **Step 1:** Show a map centered on your location
 - [x] **Step 2:** Tap the map to pin friends, and remove pins
 - [x] **Step 3:** Choose a kind of place and find it near the middle of the group (OpenStreetMap data, through Photon)
-- [ ] **Step 4:** Travel modes per friend, with real travel times (openrouteservice)
-- [ ] **Step 5:** Rank places by fairness, results list, "open in Maps"
+- [x] **Step 4:** Walk or car per friend, with real travel times (openrouteservice), ranked by fairness
+- [ ] **Step 5:** Results list, place details, "open in Maps"
 - [ ] **Step 6:** Polish, screenshots, and a demo build
+- [ ] **Later:** Public transport

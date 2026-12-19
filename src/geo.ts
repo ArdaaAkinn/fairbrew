@@ -1,21 +1,26 @@
 import type { LatLng } from "react-native-maps";
 
 // The average position of a group of points, or null if there are none.
-export function getMidpoint(points: LatLng[]): LatLng | null {
+// The middle of a group. Points with a bigger weight pull it closer.
+export function getMidpoint(
+  points: LatLng[],
+  weights: number[],
+): LatLng | null {
   if (points.length === 0) return null;
 
   let latitude = 0;
   let longitude = 0;
+  let totalWeight = 0;
 
-  for (const point of points) {
-    latitude += point.latitude;
-    longitude += point.longitude;
-  }
+  points.forEach((point, i) => {
+    latitude += point.latitude * weights[i];
+    longitude += point.longitude * weights[i];
+    totalWeight += weights[i];
+  });
 
-  // your code: return the averages as { latitude: ..., longitude: ... }
   return {
-    latitude: latitude / points.length,
-    longitude: longitude / points.length,
+    latitude: latitude / totalWeight,
+    longitude: longitude / totalWeight,
   };
 }
 
