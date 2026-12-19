@@ -5,7 +5,14 @@
 // Step 2: tap the map to pin friends, tap a pin to remove it.
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Linking,
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { StatusBar } from "expo-status-bar";
 import MapView, {
   LatLng,
@@ -22,6 +29,7 @@ import { FriendCard } from "./src/FriendCard";
 import { TRAVEL_MODES, type TravelMode } from "./src/travelModes";
 import { getTravelTimes } from "./src/travelTimes";
 import { rankByFairness, type TimedPlace } from "./src/fairness";
+import { ResultsList } from "./src/ResultsList";
 
 // Where the map starts before we know the user's location (or if they say no).
 // Change this to your own city if you like.
@@ -57,6 +65,7 @@ export default function App() {
   // The id for the next friend. It's a ref, not state, because changing it
   // doesn't need a redraw.
   const nextId = useRef(1);
+  const searchId = useRef(0);
 
   // useEffect with an empty [] list runs once, right after the screen first appears.
   useEffect(() => {
@@ -86,17 +95,22 @@ export default function App() {
     })().catch(() => setStatus("Could not get your location."));
   }, []);
 
+  function clearPlaces() {
+    searchId.current++; // any search still running is now out of date
+    setPlaces([]);
+  }
+
   function addFriend(event: MapPressEvent) {
     // Data from the native map arrives on event.nativeEvent.
     const { coordinate } = event.nativeEvent;
     const id = nextId.current++;
     setFriends((current) => [...current, { id, coordinate, mode: "walk" }]);
-    setPlaces([]);
+    clearPlaces();
   }
 
   function removeFriend(id: number) {
     setFriends((current) => current.filter((friend) => friend.id !== id));
-    setPlaces([]);
+    clearPlaces();
   }
 
   function changeMode(id: number, mode: TravelMode) {
@@ -105,17 +119,18 @@ export default function App() {
         friend.id === id ? { ...friend, mode } : friend,
       ),
     );
-    setPlaces([]);
+    clearPlaces();
   }
 
   function changePlaceType(id: PlaceTypeId) {
     setPlaceType(id);
-    setPlaces([]);
+    clearPlaces();
   }
 
   async function search() {
     if (!midpoint) return;
     setIsSearching(true);
+    const id = ++searchId.current;
     try {
       const found = await findPlaces(placeType, midpoint);
       const times = await getTravelTimes(
@@ -132,6 +147,8 @@ export default function App() {
         }
       });
 
+      if (id !== searchId.current) return;
+
       setPlaces(rankByFairness(timed));
       if (timed.length === 0) {
         Alert.alert(
@@ -145,6 +162,20 @@ export default function App() {
     } finally {
       setIsSearching(false); // runs whether it worked or not
     }
+  }
+
+  // Move the map to a place when its row is tapped.
+  function showPlace(place: TimedPlace) {
+    mapRef.current?.animateToRegion(
+      { ...place.coordinate, latitudeDelta: 0.01, longitudeDelta: 0.01 },
+      500,
+    );
+  }
+
+  function openInMaps(place: TimedPlace) {
+    const { latitude, longitude } = place.coordinate;
+    const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+    Linking.openURL(url).catch(() => Alert.alert("Could not open Maps"));
   }
 
   const selectedFriend = friends.find((f) => f.id === selectedId);
@@ -218,6 +249,14 @@ export default function App() {
           onChangeMode={(mode) => changeMode(selectedFriend.id, mode)}
           onRemove={() => removeFriend(selectedFriend.id)}
           onClose={() => setSelectedId(null)}
+        />
+      ) : places.length > 0 ? (
+        <ResultsList
+          places={places}
+          friendNames={friends.map((f) => `Friend ${f.id}`)}
+          onSelect={showPlace}
+          onOpenInMaps={openInMaps}
+          onClose={clearPlaces}
         />
       ) : (
         <>

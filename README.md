@@ -45,6 +45,7 @@ Save a file and the app reloads on your phone within a second or two.
 | `src/placeTypes.ts` | The kinds of place and their OpenStreetMap tags. |
 | `src/places.ts` | Searches OpenStreetMap through Photon. |
 | `src/geo.ts` | Midpoint and distance calculations. |
+| `src/ResultsList.tsx` | The list of results, with each friend's travel time. |
 | `src/FriendCard.tsx` | The card for changing how a friend travels, or removing them. |
 | `src/travelModes.ts` | The ways a friend can travel. |
 | `src/travelTimes.ts` | Gets travel times from openrouteservice. |
@@ -58,6 +59,6 @@ Save a file and the app reloads on your phone within a second or two.
 - [x] **Step 2:** Tap the map to pin friends, and remove pins
 - [x] **Step 3:** Choose a kind of place and find it near the middle of the group (OpenStreetMap data, through Photon)
 - [x] **Step 4:** Walk or car per friend, with real travel times (openrouteservice), ranked by fairness
-- [ ] **Step 5:** Results list, place details, "open in Maps"
+- [x] **Step 5:** Results list with travel times, "open in Maps"
 - [ ] **Step 6:** Polish, screenshots, and a demo build
 - [ ] **Later:** Public transport
