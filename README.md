@@ -1,9 +1,12 @@
 # Fairbrew
 
 A mobile app that finds a fair place for friends to meet. Pin two or more
-friends on a map, choose how each one travels (walking, car, public
-transport), and the app lists nearby cafés where everyone's travel time is
-about the same.
+friends on a map, pick a kind of place (café, restaurant, library, park, cinema
+or shopping centre), and choose how each one travels (walking, car, public
+transport). The app lists nearby places where everyone's travel time is about
+the same.
+
+This is a work in progress. The roadmap below shows what works so far.
 
 Built with [Expo](https://expo.dev) (React Native + TypeScript) and free
 [OpenStreetMap](https://www.openstreetmap.org) data.
@@ -30,7 +33,11 @@ Save a file and the app reloads on your phone within a second or two.
 | File | What it is |
 | --- | --- |
 | `index.ts` | Starts the app and registers `App` as the first screen. |
-| `App.tsx` | The map screen. All the code lives here for now. |
+| `App.tsx` | The map screen: friend pins, the middle of the group, and search results. |
+| `src/PlaceTypePicker.tsx` | The row of buttons for choosing a kind of place. |
+| `src/placeTypes.ts` | The kinds of place and their OpenStreetMap tags. |
+| `src/places.ts` | Searches OpenStreetMap through the Overpass API. |
+| `src/geo.ts` | Midpoint and distance calculations. |
 | `app.json` | App settings: name, icons, and the text shown when asking for location permission. |
 | `package.json` | The libraries the app uses (`react-native-maps`, `expo-location`, …). |
 
@@ -38,7 +45,7 @@ Save a file and the app reloads on your phone within a second or two.
 
 - [x] **Step 1:** Show a map centered on your location
 - [x] **Step 2:** Tap the map to pin friends, and remove pins
-- [ ] **Step 3:** Find cafés near the middle of the group (OpenStreetMap Overpass API)
+- [x] **Step 3:** Choose a kind of place and find it near the middle of the group (OpenStreetMap Overpass API)
 - [ ] **Step 4:** Travel modes per friend, with real travel times (openrouteservice)
-- [ ] **Step 5:** Rank cafés by fairness, results list, "open in Maps"
+- [ ] **Step 5:** Rank places by fairness, results list, "open in Maps"
 - [ ] **Step 6:** Polish, screenshots, and a demo build

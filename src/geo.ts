@@ -18,3 +18,20 @@ export function getMidpoint(points: LatLng[]): LatLng | null {
     longitude: longitude / points.length,
   };
 }
+
+// Straight-line distance between two points in metres (the haversine formula,
+// which accounts for the Earth being round).
+export function getDistance(a: LatLng, b: LatLng): number {
+  const EARTH_RADIUS = 6371000;
+  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+
+  const dLat = toRadians(b.latitude - a.latitude);
+  const dLon = toRadians(b.longitude - a.longitude);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRadians(a.latitude)) *
+      Math.cos(toRadians(b.latitude)) *
+      Math.sin(dLon / 2) ** 2;
+
+  return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(h));
+}

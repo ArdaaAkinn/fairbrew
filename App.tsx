@@ -5,7 +5,7 @@
 // Step 2: tap the map to pin friends, tap a pin to remove it.
 
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import MapView, {
   LatLng,
@@ -17,7 +17,7 @@ import * as Location from "expo-location";
 import { PlaceTypePicker } from "./src/PlaceTypePicker";
 import type { PlaceTypeId } from "./src/placeTypes";
 import { getMidpoint } from "./src/geo";
-
+import { findPlaces, type Place } from "./src/places";
 // Where the map starts before we know the user's location (or if they say no).
 // Change this to your own city if you like.
 const DEFAULT_REGION: Region = {
@@ -44,6 +44,8 @@ export default function App() {
 
   const [friends, setFriends] = useState<Friend[]>([]);
   const [placeType, setPlaceType] = useState<PlaceTypeId>("cafe");
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
   // The id for the next friend. It's a ref, not state, because changing it
   // doesn't need a redraw.
@@ -88,6 +90,18 @@ export default function App() {
     setFriends((current) => current.filter((friend) => friend.id !== id));
   }
 
+  async function search() {
+    if (!midpoint) return;
+    setIsSearching(true);
+    try {
+      setPlaces(await findPlaces(placeType, midpoint));
+    } catch {
+      Alert.alert("Search failed", "The map servers are busy. Try again soon.");
+    } finally {
+      setIsSearching(false); // runs whether it worked or not
+    }
+  }
+
   const midpoint =
     friends.length >= 2 ? getMidpoint(friends.map((f) => f.coordinate)) : null;
 
@@ -121,12 +135,34 @@ export default function App() {
             stopPropagation
           />
         )}
+
+        {places.map((place) => (
+          <Marker
+            key={place.id}
+            coordinate={place.coordinate}
+            pinColor="green"
+            title={place.name}
+            stopPropagation
+          />
+        ))}
       </MapView>
 
       {/* A small banner floating on top of the map */}
       <View style={styles.banner}>
         <Text style={styles.bannerText}>{bannerText}</Text>
       </View>
+
+      {midpoint && (
+        <Pressable
+          style={styles.searchButton}
+          onPress={search}
+          disabled={isSearching}
+        >
+          <Text style={styles.searchText}>
+            {isSearching ? "Searching…" : "Find places"}
+          </Text>
+        </Pressable>
+      )}
 
       <PlaceTypePicker selected={placeType} onSelect={setPlaceType} />
 
@@ -159,4 +195,14 @@ const styles = StyleSheet.create({
     fontSize: 15,
     textAlign: "center",
   },
+  searchButton: {
+    position: "absolute",
+    bottom: 136,
+    alignSelf: "center",
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    borderRadius: 28,
+    backgroundColor: "#2563eb",
+  },
+  searchText: { color: "#fff", fontSize: 16 },
 });
