@@ -44,6 +44,7 @@ const DEFAULT_REGION: Region = {
 
 // One pinned friend. Step 4 will add how they travel.
 type Friend = {
+  name: string;
   id: number;
   coordinate: LatLng; // { latitude, longitude }
   mode: TravelMode;
@@ -104,7 +105,10 @@ export default function App() {
     // Data from the native map arrives on event.nativeEvent.
     const { coordinate } = event.nativeEvent;
     const id = nextId.current++;
-    setFriends((current) => [...current, { id, coordinate, mode: "walk" }]);
+    setFriends((current) => [
+      ...current,
+      { id, coordinate, mode: "walk", name: "Friend" },
+    ]);
     clearPlaces();
   }
 
@@ -120,6 +124,14 @@ export default function App() {
       ),
     );
     clearPlaces();
+  }
+
+  function renameFriend(id: number, name: string) {
+    setFriends((current) =>
+      current.map((friend) =>
+        friend.id === id ? { ...friend, name } : friend,
+      ),
+    );
   }
 
   function changePlaceType(id: PlaceTypeId) {
@@ -244,7 +256,8 @@ export default function App() {
 
       {selectedFriend ? (
         <FriendCard
-          name={`Friend ${selectedFriend.id}`}
+          name={selectedFriend.name}
+          onRename={(name) => renameFriend(selectedFriend.id, name)}
           mode={selectedFriend.mode}
           onChangeMode={(mode) => changeMode(selectedFriend.id, mode)}
           onRemove={() => removeFriend(selectedFriend.id)}
@@ -253,7 +266,7 @@ export default function App() {
       ) : places.length > 0 ? (
         <ResultsList
           places={places}
-          friendNames={friends.map((f) => `Friend ${f.id}`)}
+          friendNames={friends.map((f) => f.name)}
           onSelect={showPlace}
           onOpenInMaps={openInMaps}
           onClose={clearPlaces}

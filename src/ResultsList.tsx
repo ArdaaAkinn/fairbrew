@@ -31,6 +31,11 @@ export function ResultsList({
       {/* FlatList only draws the rows on screen, so long lists stay fast. */}
       <FlatList
         data={places}
+        ListFooterComponent={
+          <Text style={styles.credit}>
+            {"© OpenStreetMap contributors · openrouteservice by HeiGIT"}
+          </Text>
+        }
         keyExtractor={(place) => place.id}
         renderItem={({ item: place, index }) => (
           <View style={styles.row}>
@@ -107,4 +112,10 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: "500", color: "#1f2937" },
   times: { fontSize: 14, color: "#4b5563" },
   gap: { fontSize: 14, color: "#15803d" },
+  credit: {
+    fontSize: 12,
+    color: "#6b7280",
+    textAlign: "center",
+    paddingVertical: 8,
+  },
 });
