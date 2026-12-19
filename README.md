@@ -36,7 +36,7 @@ Save a file and the app reloads on your phone within a second or two.
 | `App.tsx` | The map screen: friend pins, the middle of the group, and search results. |
 | `src/PlaceTypePicker.tsx` | The row of buttons for choosing a kind of place. |
 | `src/placeTypes.ts` | The kinds of place and their OpenStreetMap tags. |
-| `src/places.ts` | Searches OpenStreetMap through the Overpass API. |
+| `src/places.ts` | Searches OpenStreetMap through Photon. |
 | `src/geo.ts` | Midpoint and distance calculations. |
 | `app.json` | App settings: name, icons, and the text shown when asking for location permission. |
 | `package.json` | The libraries the app uses (`react-native-maps`, `expo-location`, …). |
@@ -45,7 +45,7 @@ Save a file and the app reloads on your phone within a second or two.
 
 - [x] **Step 1:** Show a map centered on your location
 - [x] **Step 2:** Tap the map to pin friends, and remove pins
-- [x] **Step 3:** Choose a kind of place and find it near the middle of the group (OpenStreetMap Overpass API)
+- [x] **Step 3:** Choose a kind of place and find it near the middle of the group (OpenStreetMap data, through Photon)
 - [ ] **Step 4:** Travel modes per friend, with real travel times (openrouteservice)
 - [ ] **Step 5:** Rank places by fairness, results list, "open in Maps"
 - [ ] **Step 6:** Polish, screenshots, and a demo build

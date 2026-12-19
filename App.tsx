@@ -84,17 +84,31 @@ export default function App() {
     const { coordinate } = event.nativeEvent;
     const id = nextId.current++;
     setFriends((current) => [...current, { id, coordinate }]);
+    setPlaces([]);
   }
 
   function removeFriend(id: number) {
     setFriends((current) => current.filter((friend) => friend.id !== id));
+    setPlaces([]);
+  }
+
+  function changePlaceType(id: PlaceTypeId) {
+    setPlaceType(id);
+    setPlaces([]);
   }
 
   async function search() {
     if (!midpoint) return;
     setIsSearching(true);
     try {
-      setPlaces(await findPlaces(placeType, midpoint));
+      const found = await findPlaces(placeType, midpoint);
+      setPlaces(found);
+      if (found.length === 0) {
+        Alert.alert(
+          "Nothing found",
+          "Try another kind of place, or move the pins.",
+        );
+      }
     } catch {
       Alert.alert("Search failed", "The map servers are busy. Try again soon.");
     } finally {
@@ -164,7 +178,7 @@ export default function App() {
         </Pressable>
       )}
 
-      <PlaceTypePicker selected={placeType} onSelect={setPlaceType} />
+      <PlaceTypePicker selected={placeType} onSelect={changePlaceType} />
 
       <StatusBar style="dark" />
     </View>
