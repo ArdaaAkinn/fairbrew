@@ -1,0 +1,135 @@
+// App.tsx is the entry screen of the app. index.ts registers it with Expo.
+//
+// Step 1: show a full-screen map and, if the user allows it, center it on
+// their current location.
+// Step 2: tap the map to pin friends, tap a pin to remove it.
+
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import MapView, { LatLng, MapPressEvent, Marker, Region } from 'react-native-maps';
+import * as Location from 'expo-location';
+
+// Where the map starts before we know the user's location (or if they say no).
+// Change this to your own city if you like.
+const DEFAULT_REGION: Region = {
+  latitude: 51.5074,
+  longitude: -0.1278,
+  // The "deltas" control the zoom level: how many degrees of latitude and
+  // longitude fit on screen. Smaller numbers mean more zoomed in.
+  latitudeDelta: 0.08,
+  longitudeDelta: 0.08,
+};
+
+// One pinned friend. Step 4 will add how they travel.
+type Friend = {
+  id: number;
+  coordinate: LatLng; // { latitude, longitude }
+};
+
+export default function App() {
+  // useRef gives us a handle to the MapView so we can move its camera later.
+  const mapRef = useRef<MapView>(null);
+
+  // useState stores a value that, when it changes, makes React redraw the screen.
+  const [status, setStatus] = useState('Finding your location…');
+
+  const [friends, setFriends] = useState<Friend[]>([]);
+
+  // The id for the next friend. It's a ref, not state, because changing it
+  // doesn't need a redraw.
+  const nextId = useRef(1);
+
+  // useEffect with an empty [] list runs once, right after the screen first appears.
+  useEffect(() => {
+    (async () => {
+      // On a phone, location is private: we must ask for permission first.
+      const { granted } = await Location.requestForegroundPermissionsAsync();
+      if (!granted) {
+        setStatus('Location permission denied. Showing the default area.');
+        return;
+      }
+
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+
+      // Smoothly move the map to where the user is (over 800 ms).
+      mapRef.current?.animateToRegion(
+        {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          latitudeDelta: 0.03,
+          longitudeDelta: 0.03,
+        },
+        800,
+      );
+      setStatus('Tap the map to pin a friend');
+    })().catch(() => setStatus('Could not get your location.'));
+  }, []);
+
+  function addFriend(event: MapPressEvent) {
+    // Data from the native map arrives on event.nativeEvent.
+    const { coordinate } = event.nativeEvent;
+    const id = nextId.current++;
+    setFriends((current) => [...current, { id, coordinate }]);
+  }
+
+  function removeFriend(id: number) {
+    // TODO (your turn): update `friends` so the one with this id is gone.
+  }
+
+  return (
+    <View style={styles.container}>
+      <MapView
+        ref={mapRef}
+        style={StyleSheet.absoluteFill}
+        initialRegion={DEFAULT_REGION}
+        showsUserLocation // the blue dot
+        onPress={addFriend}
+      >
+        {friends.map((friend) => (
+          <Marker
+            key={friend.id}
+            coordinate={friend.coordinate}
+            onPress={() => removeFriend(friend.id)}
+            stopPropagation // iOS: don't also trigger the map's onPress
+          />
+        ))}
+      </MapView>
+
+      {/* A small banner floating on top of the map */}
+      <View style={styles.banner}>
+        <Text style={styles.bannerText}>{status}</Text>
+      </View>
+
+      <StatusBar style="dark" />
+    </View>
+  );
+}
+
+// StyleSheet works like CSS, but with camelCase names, and layout uses Flexbox.
+const styles = StyleSheet.create({
+  container: {
+    flex: 1, // take up the whole screen
+  },
+  banner: {
+    position: 'absolute',
+    top: 60,
+    left: 16,
+    right: 16,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    // A soft shadow (iOS uses shadow*, Android uses elevation)
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
+  bannerText: {
+    fontSize: 15,
+    textAlign: 'center',
+  },
+});
