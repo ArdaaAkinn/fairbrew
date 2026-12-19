@@ -14,6 +14,9 @@ import MapView, {
   Region,
 } from "react-native-maps";
 import * as Location from "expo-location";
+import { PlaceTypePicker } from "./src/PlaceTypePicker";
+import type { PlaceTypeId } from "./src/placeTypes";
+import { getMidpoint } from "./src/geo";
 
 // Where the map starts before we know the user's location (or if they say no).
 // Change this to your own city if you like.
@@ -40,6 +43,7 @@ export default function App() {
   const [status, setStatus] = useState("Finding your location…");
 
   const [friends, setFriends] = useState<Friend[]>([]);
+  const [placeType, setPlaceType] = useState<PlaceTypeId>("cafe");
 
   // The id for the next friend. It's a ref, not state, because changing it
   // doesn't need a redraw.
@@ -84,6 +88,9 @@ export default function App() {
     setFriends((current) => current.filter((friend) => friend.id !== id));
   }
 
+  const midpoint =
+    friends.length >= 2 ? getMidpoint(friends.map((f) => f.coordinate)) : null;
+
   const bannerText =
     friends.length === 0
       ? status
@@ -105,12 +112,23 @@ export default function App() {
             stopPropagation // iOS: don't also trigger the map's onPress
           />
         ))}
+
+        {midpoint && (
+          <Marker
+            coordinate={midpoint}
+            pinColor="blue"
+            title="The middle"
+            stopPropagation
+          />
+        )}
       </MapView>
 
       {/* A small banner floating on top of the map */}
       <View style={styles.banner}>
         <Text style={styles.bannerText}>{bannerText}</Text>
       </View>
+
+      <PlaceTypePicker selected={placeType} onSelect={setPlaceType} />
 
       <StatusBar style="dark" />
     </View>
