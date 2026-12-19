@@ -4,11 +4,16 @@
 // their current location.
 // Step 2: tap the map to pin friends, tap a pin to remove it.
 
-import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import MapView, { LatLng, MapPressEvent, Marker, Region } from 'react-native-maps';
-import * as Location from 'expo-location';
+import { useEffect, useRef, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import MapView, {
+  LatLng,
+  MapPressEvent,
+  Marker,
+  Region,
+} from "react-native-maps";
+import * as Location from "expo-location";
 
 // Where the map starts before we know the user's location (or if they say no).
 // Change this to your own city if you like.
@@ -32,7 +37,7 @@ export default function App() {
   const mapRef = useRef<MapView>(null);
 
   // useState stores a value that, when it changes, makes React redraw the screen.
-  const [status, setStatus] = useState('Finding your location…');
+  const [status, setStatus] = useState("Finding your location…");
 
   const [friends, setFriends] = useState<Friend[]>([]);
 
@@ -46,7 +51,7 @@ export default function App() {
       // On a phone, location is private: we must ask for permission first.
       const { granted } = await Location.requestForegroundPermissionsAsync();
       if (!granted) {
-        setStatus('Location permission denied. Showing the default area.');
+        setStatus("Location permission denied. Showing the default area.");
         return;
       }
 
@@ -64,8 +69,8 @@ export default function App() {
         },
         800,
       );
-      setStatus('Tap the map to pin a friend');
-    })().catch(() => setStatus('Could not get your location.'));
+      setStatus("Tap the map to pin a friend");
+    })().catch(() => setStatus("Could not get your location."));
   }, []);
 
   function addFriend(event: MapPressEvent) {
@@ -76,9 +81,13 @@ export default function App() {
   }
 
   function removeFriend(id: number) {
-    // TODO (your turn): update `friends` so the one with this id is gone.
+    setFriends((current) => current.filter((friend) => friend.id !== id));
   }
 
+  const bannerText =
+    friends.length === 0
+      ? status
+      : `${friends.length} friend${friends.length !== 1 ? "s" : ""} pinned. Tap a pin to remove it.`;
   return (
     <View style={styles.container}>
       <MapView
@@ -100,7 +109,7 @@ export default function App() {
 
       {/* A small banner floating on top of the map */}
       <View style={styles.banner}>
-        <Text style={styles.bannerText}>{status}</Text>
+        <Text style={styles.bannerText}>{bannerText}</Text>
       </View>
 
       <StatusBar style="dark" />
@@ -114,15 +123,15 @@ const styles = StyleSheet.create({
     flex: 1, // take up the whole screen
   },
   banner: {
-    position: 'absolute',
+    position: "absolute",
     top: 60,
     left: 16,
     right: 16,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.95)',
+    backgroundColor: "rgba(255,255,255,0.95)",
     // A soft shadow (iOS uses shadow*, Android uses elevation)
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOpacity: 0.15,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -130,6 +139,6 @@ const styles = StyleSheet.create({
   },
   bannerText: {
     fontSize: 15,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

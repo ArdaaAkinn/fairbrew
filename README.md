@@ -37,7 +37,7 @@ Save a file and the app reloads on your phone within a second or two.
 ## Roadmap
 
 - [x] **Step 1:** Show a map centered on your location
-- [ ] **Step 2:** Tap the map to pin friends, and remove pins
+- [x] **Step 2:** Tap the map to pin friends, and remove pins
 - [ ] **Step 3:** Find cafés near the middle of the group (OpenStreetMap Overpass API)
 - [ ] **Step 4:** Travel modes per friend, with real travel times (openrouteservice)
 - [ ] **Step 5:** Rank cafés by fairness, results list, "open in Maps"
