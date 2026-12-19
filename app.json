@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Meetup Spot",
-    "slug": "meetup-spot",
+    "name": "Fairbrew",
+    "slug": "fairbrew",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -25,7 +25,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Meetup Spot uses your location to center the map near you."
+          "locationWhenInUsePermission": "Fairbrew uses your location to center the map near you."
         }
       ]
     ]

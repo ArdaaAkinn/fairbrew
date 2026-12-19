@@ -1,4 +1,4 @@
-# Meetup Spot
+# Fairbrew
 
 A mobile app that finds a fair place for friends to meet. Pin two or more
 friends on a map, choose how each one travels (walking, car, public
